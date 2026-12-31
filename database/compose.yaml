@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: barbershop
+      POSTGRES_USER: barbershop
+      POSTGRES_PASSWORD: ${BARBERSHOP_DB_PASSWORD:?Run bash shop setup first}
+    ports:
+      - "127.0.0.1:55435:5432"
+    volumes:
+      - barbershop-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U barbershop -d barbershop"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  barbershop-data:
