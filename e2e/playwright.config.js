@@ -3,9 +3,13 @@ import { defineConfig, devices } from '@playwright/test';
 const api = 'http://127.0.0.1:15080';
 const web = 'http://127.0.0.1:15173';
 
+const connection = process.env.BARBERSHOP_E2E_CONNECTION;
+if (!connection) throw new Error('Use npm test --prefix e2e to start an isolated test database.');
+
 export default defineConfig({
   testDir: './tests',
   workers: 1,
+  timeout: 45_000,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: {
@@ -16,8 +20,9 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: 'dotnet run --project ../backend/Barbershop.Api --no-launch-profile --urls ' + api,
-      url: api + '/api/catalog',
+      command: 'dotnet run --project ../backend/Barbershop.Api --no-launch-profile -- --urls ' + api,
+      env: { ConnectionStrings__Barbershop: connection, ASPNETCORE_ENVIRONMENT: 'Testing' },
+      url: api + '/health/db',
       timeout: 120_000,
     },
     {
