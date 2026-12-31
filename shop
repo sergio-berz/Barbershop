@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# A Mac may have an older system SDK alongside a user-installed .NET 10 SDK.
+toolroot="$HOME/Library/Application Support/dotnetup/dotnet"
+if ! dotnet --version 2>/dev/null | grep -q '^10\.' && [ -x "$toolroot/dotnet" ]; then
+  export DOTNET_ROOT="$toolroot"
+  export PATH="$DOTNET_ROOT:$PATH"
+fi
+
+case "${1:-}" in
+  setup)
+    dotnet --version | grep -q '^10\.' || { echo 'Install the .NET 10 SDK.'; exit 1; }
+    node --version | grep -Eq '^v(24|26)\.' || { echo 'Use Node.js 24 or 26.'; exit 1; }
+    dotnet restore backend/Barbershop.Tests
+    npm ci --prefix frontend
+    npm ci --prefix e2e
+    npm run install:browser --prefix e2e -- --only-shell
+    ;;
+  api) exec dotnet run --project backend/Barbershop.Api ;;
+  web) exec npm run dev --prefix frontend ;;
+  test)
+    npm run lint --prefix frontend
+    npm run build --prefix frontend
+    dotnet test backend/Barbershop.Tests
+    npm test --prefix e2e
+    ;;
+  *) echo 'Usage: bash shop {setup|api|web|test}'; exit 1 ;;
+esac
