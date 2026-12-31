@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test",
+    "test": "node run-tests.js",
     "install:browser": "playwright install chromium"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "@testcontainers/postgresql": "12.2.2"
   }
 }

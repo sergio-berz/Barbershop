@@ -9,22 +9,72 @@ if ! dotnet --version 2>/dev/null | grep -q '^10\.' && [ -x "$toolroot/dotnet" ]
   export PATH="$DOTNET_ROOT:$PATH"
 fi
 
+require_tools() {
+  dotnet --version | grep -q '^10\.' || { echo 'Install the .NET 10 SDK.'; exit 1; }
+  node --version | grep -Eq '^v(24|26)\.' || { echo 'Use Node.js 24 or 26.'; exit 1; }
+  docker info >/dev/null 2>&1 || { echo 'Start Docker Desktop first.'; exit 1; }
+}
+
+# One project and persistent volume per extracted copy. Never source the env file.
+config() {
+  local file=database/.env password project
+  if [ ! -f "$file" ]; then
+    if [ "$1" != setup ]; then echo 'Run bash shop setup first.'; exit 1; fi
+    password=$(openssl rand -hex 24)
+    project="barbershop-ac02-$(openssl rand -hex 6)"
+    (umask 077; set -C; printf 'BARBERSHOP_DB_PASSWORD=%s\nCOMPOSE_PROJECT_NAME=%s\n' "$password" "$project" > "$file")
+  fi
+  password=$(sed -n 's/^BARBERSHOP_DB_PASSWORD=//p' "$file")
+  project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$file")
+  if ! [[ "$password" =~ ^[0-9a-f]{48}$ && "$project" =~ ^barbershop-ac02-[0-9a-f]{12}$ ]]; then
+    echo 'Check database/.env and restore the original settings.'
+    exit 1
+  fi
+  export BARBERSHOP_DB_PASSWORD="$password"
+  export COMPOSE_PROJECT_NAME="$project"
+  export ConnectionStrings__Barbershop="Host=127.0.0.1;Port=55435;Database=barbershop;Username=barbershop;Password=$password;Timeout=3"
+}
+
+compose() {
+  docker compose --env-file database/.env -f database/compose.yaml "$@"
+}
+
 case "${1:-}" in
   setup)
-    dotnet --version | grep -q '^10\.' || { echo 'Install the .NET 10 SDK.'; exit 1; }
-    node --version | grep -Eq '^v(24|26)\.' || { echo 'Use Node.js 24 or 26.'; exit 1; }
-    dotnet restore backend/Barbershop.Tests
+    require_tools
+    config setup
     npm ci --prefix frontend
     npm ci --prefix e2e
     npm run install:browser --prefix e2e -- --only-shell
+    (cd backend && dotnet tool restore && dotnet restore Barbershop.Tests)
+    compose up -d --wait
+    (cd backend && dotnet ef database update --project Barbershop.Api)
+    echo 'Setup complete. Run bash shop api and bash shop web in separate terminals.'
     ;;
-  api) exec dotnet run --project backend/Barbershop.Api ;;
+  migration)
+    [ "$#" -eq 2 ] || { echo 'Usage: bash shop migration MigrationName'; exit 1; }
+    config setup
+    (cd backend && dotnet tool restore && dotnet ef migrations add "$2" --project Barbershop.Api --output-dir Data/Migrations)
+    ;;
+  api)
+    config api
+    exec dotnet run --project backend/Barbershop.Api
+    ;;
   web) exec npm run dev --prefix frontend ;;
+  start) config start; compose up -d --wait ;;
+  stop) config stop; compose stop ;;
+  health) curl --fail --silent --show-error http://127.0.0.1:5080/health/db; echo ;;
+  db) config db; compose exec postgres psql -U barbershop -d barbershop ;;
+  check)
+    config check
+    (cd backend && dotnet ef migrations has-pending-model-changes --project Barbershop.Api)
+    ;;
   test)
+    require_tools
     npm run lint --prefix frontend
     npm run build --prefix frontend
     dotnet test backend/Barbershop.Tests
     npm test --prefix e2e
     ;;
-  *) echo 'Usage: bash shop {setup|api|web|test}'; exit 1 ;;
+  *) echo 'Usage: bash shop {setup|api|web|start|stop|db|health|check|test|migration NAME}'; exit 1 ;;
 esac
