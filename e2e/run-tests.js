@@ -33,9 +33,14 @@ try {
     `Password=${database.getPassword()}`,
   ].join(';')
 
+  
   await run('dotnet', ['tool', 'restore'], backend, process.env)
+
+  await run('dotnet', ['restore', 'Barbershop.Api'], backend, process.env)
+
   await run('dotnet', ['ef', 'database', 'update', '--project', 'Barbershop.Api'],
     backend, { ...process.env, ConnectionStrings__Barbershop: connection })
+
   await run(process.execPath, [playwright, 'test', ...process.argv.slice(2)],
     e2e, { ...process.env, BARBERSHOP_E2E_CONNECTION: connection })
 } finally {
