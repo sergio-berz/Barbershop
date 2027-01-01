@@ -1,0 +1,142 @@
+@import '@fontsource-variable/nunito/index.css';
+
+:root {
+  font-family: 'Nunito Variable', sans-serif;
+  color: #202921;
+  background: #faf9f5;
+  --green: #285741;
+  --muted: #59645d;
+  --line: #dedfd7;
+  font-weight: 540;
+  line-height: 1.55;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, ul { margin: 0 }
+body:has(dialog[open]) { overflow: hidden }
+h1, h2 { font-weight: 820; letter-spacing: -.045em; line-height: 1.1 }
+h2 { font-size: clamp(26px, 2.2vw, 34px); margin-bottom: 22px }
+button, a { color: inherit; font: inherit; font-weight: 730; text-decoration: none }
+button { padding: 0; border: 0; background: none; cursor: pointer }
+button:disabled { color: #737973; cursor: not-allowed }
+a:hover { text-decoration: underline; text-underline-offset: 4px }
+:focus-visible { outline: 3px solid #377551; outline-offset: 4px }
+.muted, small { color: var(--muted) }
+nav, main { width: min(1120px, 90%); margin: auto }
+header, .hero, .team, .shop { border-bottom: 1px solid var(--line) }
+nav, .nav-links, .brand, .actions, .button, .identity, address, address > *, footer {
+  display: flex;
+  align-items: center;
+}
+nav { min-height: 78px; justify-content: space-between; font-size: 15px }
+.brand { gap: 10px; font-size: 20px; font-weight: 850; letter-spacing: -.04em }
+.nav-links { gap: 32px }
+.nav-links [aria-current] { color: var(--green); border-bottom: 2px solid }
+.button {
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 9px;
+  background: #eeefe9;
+  border: 1px solid var(--line);
+}
+nav .button { min-height: 36px; padding: 0 18px; background: transparent }
+.primary { color: white; background: var(--green); border-color: var(--green) }
+.primary:hover { background: #1a402f; text-decoration: none }
+footer { justify-content: center; gap: 10px; padding: 26px 8px; font-size: 14px; border-top: 1px solid var(--line) }
+
+.hero, .team, .split { padding: clamp(32px, 4vw, 56px) 0 }
+.hero { display: grid; grid-template-columns: 44fr 56fr; gap: 4%; align-items: center }
+.eyebrow { color: var(--green); font-size: 12px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase }
+h1 { margin: 18px 0; font-size: clamp(46px, 6.2vw, 82px); line-height: .96; letter-spacing: -.065em }
+h1 em { display: block; color: var(--green); font-family: Georgia, serif; font-weight: 500; letter-spacing: -.055em }
+.intro { text-wrap: balance; font-size: clamp(17px, 1.45vw, 20px); max-width: 34ch; color: var(--muted) }
+.actions { margin-top: 26px; gap: 12px }
+.hero-art { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 93% center; border-radius: 18px }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px }
+.staff {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.staff:hover { border-color: var(--green) }
+.portrait {
+  display: block;
+  width: min(40%, 116px);
+  flex: none;
+  aspect-ratio: 1;
+  background: #efefe9 url('/art/team.webp') no-repeat left center / 300% 100%;
+  border-radius: 10px;
+}
+.b2 { background-position: center }
+.b3 { background-position: right center }
+.staff strong { display: block; font-size: 23px; letter-spacing: -.035em; font-weight: 820 }
+.staff .muted { font-weight: 560; font-size: 15px }
+.more, .social { display: flex; align-items: center; gap: 5px; color: var(--green); font-weight: 800 }
+.more { margin-top: 13px; font-size: 14px }
+
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8% }
+.shop p { margin-bottom: 12px; color: var(--muted) }
+address { gap: 12px 22px; flex-wrap: wrap; margin-top: 24px; font-style: normal; font-size: 15px }
+address > * { gap: 7px; color: var(--green); font-weight: 750 }
+ul { padding: 0; list-style: none }
+li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0 }
+li + li { border-top: 1px solid var(--line) }
+.hours, .service-list strong { color: var(--green); font-weight: 800; white-space: nowrap }
+.service-list small { display: block; font-weight: 500; font-size: 14px }
+.catalog-status { padding: 32px 0 }
+.catalog-status button { margin-top: 12px }
+
+dialog {
+  width: min(460px, 92vw);
+  max-height: 90dvh;
+  border: none;
+  padding: clamp(20px, 4vw, 32px);
+  color: inherit;
+  border-radius: 18px;
+}
+dialog[open] { display: grid; gap: 18px }
+dialog::backdrop { background: #14251eb3 }
+.close { border-radius: 50%; position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 38px; height: 38px }
+.identity { gap: 16px; padding-right: 20px }
+.identity h2 { margin-bottom: 5px }
+.identity .portrait { width: 86px }
+.identity p { color: var(--muted); font-size: 15px }
+.social { overflow-wrap: anywhere }
+
+@media (max-width: 980px) {
+  .staff { gap: 12px; padding: 11px }
+  .cards { gap: 10px }
+  .staff .muted { font-size: 14px }
+  .actions .button { padding: 0 14px; font-size: 15px }
+}
+@media (max-width: 760px) {
+  nav { flex-wrap: wrap; gap: 12px; padding: 14px 0 }
+  .nav-links { order: 3; width: 100%; justify-content: center }
+  .brand { font-size: 18px; gap: 7px }
+  .brand img { width: 30px; height: 30px }
+  nav .button { padding: 0 12px }
+  .hero, .split, .cards { grid-template-columns: minmax(0, 1fr) }
+  .hero, .split { gap: 28px }
+  h1 { font-size: clamp(36px, 10.7vw, 64px); margin: 14px 0 }
+  h1 em { display: inline }
+  .intro { max-width: 36ch }
+  .actions { margin-top: 18px }
+  .hero-art { height: auto; aspect-ratio: 1.55; object-position: 96% center }
+  .staff { padding: 12px; gap: 18px }
+  .portrait { width: 100px }
+  .more { margin-top: 8px }
+  footer { font-size: 13px; gap: 6px }
+}
+@media (max-width: 365px) {
+  .actions { gap: 8px }
+  .actions .button { padding: 0 11px; font-size: 14px }
+  .identity .portrait { width: 60px }
+  .brand { font-size: 16px }
+}

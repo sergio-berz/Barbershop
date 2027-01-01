@@ -1,0 +1,23 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f1e8"/>
+      <stop offset="46%" stop-color="#d8d2c7"/>
+      <stop offset="52%" stop-color="#232024"/>
+      <stop offset="100%" stop-color="#171518"/>
+    </linearGradient>
+    <linearGradient id="cherry" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff4d5f"/>
+      <stop offset="100%" stop-color="#c4192b"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#metal)" stroke="#171518" stroke-width="3.5"/>
+  <rect x="8.5" y="8.5" width="47" height="47" rx="10" fill="none" stroke="#9fe619" stroke-width="2"/>
+  <g fill="url(#cherry)" stroke="#171518" stroke-width="2.2" transform="rotate(-11 32 33)">
+    <path d="M32 29C25 29 14 43 18 48S28 48 32 48 42 53 46 48 39 29 32 29Z"/>
+    <ellipse cx="14.5" cy="29" rx="4.2" ry="6.1"/>
+    <ellipse cx="25" cy="20" rx="4.8" ry="6.8"/>
+    <ellipse cx="39" cy="20" rx="4.8" ry="6.8"/>
+    <ellipse cx="49.5" cy="29" rx="4.2" ry="6.1"/>
+  </g>
+</svg>

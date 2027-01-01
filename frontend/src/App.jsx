@@ -1,4 +1,25 @@
 import { useEffect, useState } from 'react'
+import './App.css'
+import HomeSection from './HomeSection'
+
+function Header({ servicesLink }) {
+  return (
+    <header id="home">
+      <nav aria-label="Main navigation">
+        <a className="brand" href="#home" aria-label="Animal Cuts 2000 home">
+          <img width="36" height="36" src="/barber.svg" alt="" />
+          Animal Cuts 2000
+        </a>
+        <div className="nav-links">
+          <a href="#home" aria-current="page">Home</a>
+          <a href={servicesLink}>Services</a>
+          <button type="button" disabled title="Contact form coming soon">Contact</button>
+        </div>
+        <button type="button" className="button" disabled title="Accounts coming soon">Log in</button>
+      </nav>
+    </header>
+  )
+}
 
 function formatPrice(service) {
   const minimum = (service.priceMinCents / 100).toFixed(2)
@@ -10,10 +31,11 @@ function ServiceList({ title, services }) {
   return (
     <section>
       <h2>{title}</h2>
-      <ul aria-label={title}>
+      <ul className="service-list" aria-label={title}>
         {services.map(service => (
           <li key={service.id}>
-            {service.name} — {formatPrice(service)} — {service.durationMinutes} min
+            <span><span>{service.name}</span><small>{service.durationMinutes} min</small></span>
+            <strong>{formatPrice(service)}</strong>
           </li>
         ))}
       </ul>
@@ -47,40 +69,32 @@ export default function App() {
     setAttempt(current => current + 1)
   }
 
+  const servicesLink = catalog ? '#services' : '#catalog-status'
+  const catalogStatus = error ? (
+    <div className="catalog-status">
+      <p role="alert">Could not load the catalog.</p>
+      <button type="button" className="button primary" onClick={retry}>Try again</button>
+    </div>
+  ) : (
+    <p className="catalog-status" role="status">Loading catalog…</p>
+  )
+
   return (
-    <main>
-      <h1>Animal Cuts 2000</h1>
-      {error && (
-        <div>
-          <p role="alert">Could not load the catalog.</p>
-          <button type="button" onClick={retry}>Try again</button>
-        </div>
-      )}
-      {!catalog && !error && <p role="status">Loading catalog…</p>}
-      {catalog && (
-        <>
-          <section>
-            <h2>Barbers</h2>
-            <ul aria-label="Barbers">
-              {catalog.barbers.filter(barber => barber.id !== 'any').map(barber => (
-                <li key={barber.id}>{barber.name} — {barber.role}</li>
-              ))}
-            </ul>
-          </section>
-          <ServiceList title="Main services" services={catalog.services.main} />
-          <ServiceList title="Extras" services={catalog.services.extra} />
-          <section>
-            <h2>Opening hours</h2>
-            <ul aria-label="Opening hours">
-              {catalog.openingHours.map(day => (
-                <li key={day.day}>
-                  {day.day} — {day.opensAt ? `${day.opensAt} – ${day.closesAt}` : 'Closed'}
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
-    </main>
+    <>
+      <Header servicesLink={servicesLink} />
+      <main>
+        <HomeSection catalog={catalog} catalogStatus={catalogStatus} servicesLink={servicesLink} />
+        {catalog && (
+          <div className="split" id="services" tabIndex={-1}>
+            <ServiceList title="Main services" services={catalog.services.main} />
+            <ServiceList title="Extras" services={catalog.services.extra} />
+          </div>
+        )}
+      </main>
+      <footer>
+        <img src="/barber.svg" alt="" width="24" height="24" />
+        Animal Cuts 2000 · Athens, Greece · © {new Date().getFullYear()}
+      </footer>
+    </>
   )
 }
