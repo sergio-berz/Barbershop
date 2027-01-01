@@ -10,10 +10,12 @@ test('a visitor sees the staff and all services returned by the API', async ({ p
   expect(catalog.services.main).toHaveLength(9)
   expect(catalog.services.extra).toHaveLength(5)
   expect(catalog.openingHours).toHaveLength(7)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Animal Cuts 2000')
-  await expect(page.getByRole('list', { name: 'Barbers' }).getByRole('listitem')).toHaveText([
-    'Alex — Master Barber', 'Nick — Senior Stylist', 'John — Beard Specialist',
-  ])
+  await expect(page.getByRole('heading', { level: 1, name: 'Animal Cuts 2000' })).toBeVisible()
+  const cards = page.getByRole('region', { name: 'Meet the barbers' }).getByRole('button')
+  await expect(cards).toHaveCount(3)
+  for (const barber of catalog.barbers.filter(b => b.id !== 'any')) {
+    await expect(cards.filter({ hasText: barber.name })).toContainText(barber.role)
+  }
   await expect(page.getByText('Any Available Barber')).toHaveCount(0)
   for (const [name, services] of [['Main services', catalog.services.main], ['Extras', catalog.services.extra]]) {
     const rows = page.getByRole('list', { name }).getByRole('listitem')
@@ -24,13 +26,20 @@ test('a visitor sees the staff and all services returned by the API', async ({ p
 
 test('fixed prices, price ranges, durations and Athens hours are visible', async ({ page }) => {
   await page.goto('/')
-  for (const line of [
-    'Haircut — €14.00 — 30 min',
-    'Grey Hair Coverage - Hair — €5.00 – €10.00 — 20 min',
-    'Monday — Closed', 'Tuesday — 09:00 – 20:00', 'Saturday — 09:00 – 18:00', 'Sunday — Closed',
+  for (const [service, duration, price] of [
+    ['Haircut', '30 min', '€14.00'],
+    ['Grey Hair Coverage - Hair', '20 min', '€5.00 – €10.00'],
   ]) {
-    await expect(page.getByText(line, { exact: true })).toBeVisible()
+    const row = page.getByRole('listitem').filter({ has: page.getByText(service, { exact: true }) })
+    await expect(row).toBeVisible()
+    await expect(row).toContainText(duration)
+    await expect(row).toContainText(price)
   }
+  const hours = page.getByRole('list', { name: 'Opening hours' }).getByRole('listitem')
+  await expect(hours).toHaveText([
+    /Monday\s*Closed/, /Tuesday – Friday\s*09:00 – 20:00/,
+    /Saturday\s*09:00 – 18:00/, /Sunday\s*Closed/,
+  ])
 })
 
 test('a failed catalog request can be retried without reloading', async ({ page }) => {
@@ -38,6 +47,6 @@ test('a failed catalog request can be retried without reloading', async ({ page 
   await page.goto('/')
   await expect(page.getByRole('alert')).toHaveText('Could not load the catalog.')
   await page.getByRole('button', { name: 'Try again' }).click()
-  await expect(page.getByText('Haircut — €14.00 — 30 min', { exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Main services' }).getByText('Haircut', { exact: true })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
